@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F4F0E8" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="12W Desk" />
+  <link rel="icon" id="favicon-link" />
+  <link rel="manifest" id="pwa-manifest-link" />
+  <link rel="apple-touch-icon" id="apple-touch-icon-link" />
+  <title>HSC · CET · JEE — Gamified Field Desk &amp; Telemetry HUD</title>
+  <style>
+    /* ==========================================================================
+       1. ANALOGUE MATERIAL 3 + SCI-FI HUD DESIGN TOKENS (100% SELF-CONTAINED)
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+      /* Light Mode: Warm Unbleached Paper & Crisp Dark Ink */
+      --bg-paper: #F4F0E8;
+      --dot-color: rgba(28, 27, 24, 0.12);
+      --surface-card: #FAF8F3;
+      --surface-tonal: #EAE4D7;
+      --surface-tonal-strong: #DDD5C4;
+      --ink-primary: #1C1B18;
+      --ink-secondary: #545047;
+      --hairline: rgba(28, 27, 24, 0.14);
+      --hairline-strong: rgba(28, 27, 24, 0.28);
+
+      /* Analogue Material 3 Tonal Accents */
+      --forest-deep: #234227;
+      --forest-cream: #F6F3EC;
+      --forest-pill: #35613B;
+      --forest-tint: #DCE8DD;
+      --forest-ink: #162B19;
+
+      --terra-main: #D95D39;
+      --terra-tint: #F9E5DE;
+      --terra-ink: #571D0C;
+
+      --ochre-main: #D49A2A;
+      --ochre-tint: #F8EED6;
+      --ochre-ink: #4F3606;
+
+      --slate-main: #3A5A78;
+      --slate-tint: #E0E9F1;
+      --slate-ink: #162B3D;
+
+      /* Sci-Fi HUD Tokens */
+      --hud-bg: #070C14;
+      --hud-panel: #0D1624;
+      --hud-border: rgba(56, 189, 248, 0.28);
+      --hud-cyan: #38BDF8;
+      --hud-emerald: #10B981;
+      --hud-amber: #F59E0B;
+      --hud-text: #E2E8F0;
+      --hud-muted: #7C92B0;
+
+      --shadow-card: 0 2px 6px rgba(28, 27, 24, 0.06);
+      --shadow-hero: 0 6px 18px rgba(35, 66, 39, 0.18);
+      --shadow-sheet: 0 -6px 28px rgba(28, 27, 24, 0.24);
+      --topbar-height: 54px;
+      --nav-height: 64px;
+    }
+
+    [data-theme="dark"] {
+      --bg-paper: #181715;
+      --dot-color: rgba(244, 240, 232, 0.08);
+      --surface-card: #21201D;
+      --surface-tonal: #2A2824;
+      --surface-tonal-strong: #36332E;
+      --ink-primary: #F2EEE6;
+      --ink-secondary: #ABA496;
+      --hairline: rgba(244, 240, 232, 0.12);
+      --hairline-strong: rgba(244, 240, 232, 0.24);
+
+      --forest-deep: #1E3A22;
+      --forest-cream: #F2EEE6;
+      --forest-pill: #2F5935;
+      --forest-tint: #233826;
+      --forest-ink: #D8ECD9;
+
+      --terra-main: #E67555;
+      --terra-tint: #3B231C;
+      --terra-ink: #FADCD3;
+
+      --ochre-main: #E3AF49;
+      --ochre-tint: #382E19;
+      --ochre-ink: #F9EBC8;
+
+      --slate-main: #6B94BA;
+      --slate-tint: #1E2C38;
+      --slate-ink: #D9E8F5;
+
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
+      --shadow-hero: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --shadow-sheet: 0 -6px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. RESET & DOT-GRID NOTEBOOK SURFACE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--dot-color) 1.1px, transparent 1.1px);
+      background-size: 16px 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      padding-top: var(--topbar-height);
+      padding-bottom: calc(var(--nav-height) + 20px);
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-left: 86px;
+        padding-bottom: 32px;
+      }
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. SINGLE-ROW MOBILE TOP BAR WITH STATS HUD & REWARD PILLS
+       ========================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-height);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+      background-color: var(--surface-card);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    @media (min-width: 768px) {
+      .topbar {
+        left: 86px;
+        padding: 0 24px;
+      }
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    /* Glowing Sci-Fi STATS HUD Button */
+    .hud-launch-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, #091322 0%, #0F233C 100%);
+      color: #38BDF8;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+      flex-shrink: 0;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .hud-launch-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #10B981;
+      box-shadow: 0 0 8px #10B981;
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Live Reward Counter Pill */
+    .reward-pill-btn {
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--ochre-tint);
+      color: var(--ochre-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-tonal);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==========================================================================
+       4. MATERIAL 3 NAVIGATION BAR (5 TABS)
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background-color: var(--surface-card);
+      border-top: 1px solid var(--hairline);
+      padding: 6px 2px;
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav {
+        top: 0;
+        bottom: 0;
+        right: auto;
+        width: 86px;
+        height: 100vh;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, 72px);
+        align-content: start;
+        padding-top: 18px;
+        border-top: none;
+        border-right: 1px solid var(--hairline);
+      }
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-pill {
+      width: 46px;
+      height: 26px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: var(--ink-primary);
+    }
+
+    .nav-item.active .nav-pill {
+      background-color: var(--forest-tint);
+      color: var(--forest-ink);
+      border: 1px solid var(--hairline);
+    }
+
+    .nav-item svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-badge-dot {
+      position: absolute;
+      top: 2px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--terra-main);
+    }
+
+    /* ==========================================================================
+       5. MAIN CONTAINER & TELEMETRY HERO BANNER
+       ========================================================================== */
+    .main-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .main-container {
+        padding: 20px 24px;
+        gap: 16px;
+      }
+    }
+
+    /* Interactive Telemetry & Mission Card */
+    .telemetry-hero {
+      background: linear-gradient(145deg, #09111E 0%, #102033 55%, #163329 100%);
+      color: #F1F5F9;
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 8px 22px rgba(7, 12, 20, 0.28);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .telemetry-hero-grid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .telemetry-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #38BDF8;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .telemetry-big-pct {
+      font-family: var(--font-mono);
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+    }
+
+    .telemetry-xp-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #10B981;
+      margin-top: 4px;
+    }
+
+    .telemetry-rank-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background-color: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7DD3FC;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    /* Countdown Pills Strip inside Hero */
+    .countdown-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cd-pill {
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .cd-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+    }
+
+    .cd-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #F8FAFC;
+      margin-top: 2px;
+    }
+
+    /* Guardrail Attention Cards */
+    .guardrail-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .guardrail-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .alert-panel {
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--hairline);
+      border-left-width: 5px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .alert-terra {
+      background-color: var(--terra-tint);
+      border-left-color: var(--terra-main);
+      color: var(--terra-ink);
+    }
+
+    .alert-ochre {
+      background-color: var(--ochre-tint);
+      border-left-color: var(--ochre-main);
+      color: var(--ochre-ink);
+    }
+
+    .alert-slate {
+      background-color: var(--slate-tint);
+      border-left-color: var(--slate-main);
+      color: var(--slate-ink);
+    }
+
+    .alert-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .alert-copy {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* Standard Analogue Card */
+    .card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* ==========================================================================
+       6. STAMPS, XP BADGES & TACTILE CHECKBOX ROWS
+       ========================================================================== */
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+
+    .stamp-dofirst { background-color: var(--terra-tint); color: var(--terra-ink); }
+    .stamp-core { background-color: var(--forest-tint); color: var(--forest-ink); }
+    .stamp-summary { background-color: var(--ochre-tint); color: var(--ochre-ink); }
+    .stamp-overlap { background-color: var(--slate-tint); color: var(--slate-ink); }
+    .stamp-neutral { background-color: var(--surface-card); color: var(--ink-secondary); }
+    .stamp-xp {
+      background-color: var(--forest-deep);
+      color: #FFFFFF;
+      border-color: var(--forest-deep);
+    }
+    .stamp-tier-4 {
+      background: linear-gradient(135deg, #D95D39 0%, #B44120 100%);
+      color: #FFFFFF;
+      border-color: #9A3412;
+    }
+    .stamp-tier-3 {
+      background-color: var(--ochre-main);
+      color: #1C1B18;
+      border-color: #9A6B11;
+    }
+    .stamp-tier-2 {
+      background-color: var(--forest-deep);
+      color: #FFFFFF;
+      border-color: var(--forest-deep);
+    }
+    .stamp-tier-1 {
+      background-color: var(--surface-card);
+      color: var(--ink-secondary);
+      border-color: var(--hairline-strong);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      background-color: var(--surface-tonal);
+      border: 1px solid var(--hairline);
+      transition: opacity 0.15s ease;
+    }
+
+    .check-row + .check-row {
+      margin-top: 8px;
+    }
+
+    .check-row.done {
+      opacity: 0.62;
+    }
+
+    .check-row.next-up {
+      background-color: var(--ochre-tint);
+      border-color: var(--ochre-main);
+    }
+
+    .tactile-box {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--hairline-strong);
+      background-color: var(--surface-card);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .tactile-box:checked {
+      background-color: var(--forest-deep);
+      border-color: var(--forest-deep);
+    }
+
+    .tactile-box:checked::after {
+      content: "";
+      width: 11px;
+      height: 11px;
+      background-color: #FFFFFF;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .row-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .row-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+
+    .check-row.done .row-title {
+      text-decoration: line-through;
+    }
+
+    .row-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .dot-meter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-card);
+      cursor: pointer;
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    .p-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--surface-tonal-strong);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .p-dot.filled {
+      background-color: var(--terra-main);
+      border-color: var(--terra-main);
+    }
+
+    .row-action-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-card);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    /* ==========================================================================
+       7. REWARD COUNTER & VAULT (PIZZA, MOVIES, FAST FOOD & CHIPS)
+       ========================================================================== */
+    .reward-summary-banner {
+      background-color: var(--forest-deep);
+      color: var(--forest-cream);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-hero);
+    }
+
+    .reward-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .reward-kpi {
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .reward-kpi-num {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .reward-kpi-lbl {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .treat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .treat-card {
+      background-color: var(--surface-tonal);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .treat-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--hairline);
+    }
+
+    .treat-icon-wrap svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .treat-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .treat-desc {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .btn-redeem {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--terra-main);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-redeem:disabled {
+      background-color: var(--surface-card);
+      color: var(--ink-secondary);
+      border: 1px solid var(--hairline);
+      cursor: not-allowed;
+    }
+
+    .milestone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      background-color: var(--surface-tonal);
+      border: 1px solid var(--hairline);
+    }
+
+    .milestone-row + .milestone-row {
+      margin-top: 8px;
+    }
+
+    .milestone-row.unlocked {
+      background-color: var(--forest-tint);
+      border-color: var(--forest-deep);
+    }
+
+    /* ==========================================================================
+       8. FUTURISTIC SCI-FI STATS & OVERALL PERCENTAGE HUD OVERLAY
+       ========================================================================== */
+    .hud-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: var(--hud-bg);
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--hud-text);
+      overflow-y: auto;
+      padding: 14px 14px 36px;
+    }
+
+    .hud-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hud-border);
+    }
+
+    .hud-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--hud-cyan);
+    }
+
+    .hud-close-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--hud-border);
+      background-color: var(--hud-panel);
+      color: var(--hud-text);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hud-orbital-card {
+      background: radial-gradient(circle at top, #12243D 0%, var(--hud-panel) 72%);
+      border: 1px solid var(--hud-border);
+      border-radius: 22px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.14);
+    }
+
+    .hud-orbital-svg {
+      width: 230px;
+      height: 230px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hud-spin-ring {
+      transform-origin: 115px 115px;
+      animation: spinSlow 28s linear infinite;
+    }
+
+    .hud-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34D399;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .hud-stat-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .hud-stat-tile {
+      background-color: var(--hud-panel);
+      border: 1px solid var(--hud-border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hud-stat-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .hud-stat-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--hud-muted);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .hud-panel-box {
+      background-color: var(--hud-panel);
+      border: 1px solid var(--hud-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .hud-bar-row {
+      margin-top: 10px;
+    }
+
+    .hud-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .hud-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       9. SEGMENTED CONTROLS, CHIPS, TIMER DIAL & RULED NOTEBOOK
+       ========================================================================== */
+    .segmented-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--surface-tonal);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 8px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background-color: var(--surface-card);
+      color: var(--ink-primary);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    .chip-rail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .chip-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-card);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background-color: var(--forest-deep);
+      color: #FFFFFF;
+      border-color: var(--forest-deep);
+    }
+
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .gauge-svg {
+      width: 215px;
+      height: 215px;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      border: none;
+      background-color: var(--terra-main);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-tonal {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-tonal);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid var(--terra-main);
+      background-color: var(--terra-tint);
+      color: var(--terra-ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    .preset-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-tonal);
+      color: var(--ink-primary);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .preset-btn strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .preset-btn span {
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .sub-pill-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .sub-pill {
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-tonal);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .sub-pill.active {
+      background-color: var(--forest-deep);
+      color: #FFFFFF;
+      border-color: var(--forest-deep);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .ruled-textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg-paper);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 25px,
+        var(--hairline) 26px
+      );
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 26px;
+      resize: none;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .error-entry {
+      padding: 12px;
+      border-radius: 12px;
+      background-color: var(--surface-tonal);
+      border: 1px solid var(--hairline);
+    }
+
+    .error-entry + .error-entry {
+      margin-top: 8px;
+    }
+
+    .error-pre {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--surface-card);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       10. BOTTOM SHEETS & FLOATING +XP TOAST
+       ========================================================================== */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 14, 12, 0.62);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .scrim {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: var(--surface-card);
+      border-top: 1px solid var(--hairline-strong);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px 24px;
+      box-shadow: var(--shadow-sheet);
+    }
+
+    @media (min-width: 640px) {
+      .sheet {
+        border: 1px solid var(--hairline-strong);
+        border-radius: 20px;
+        padding: 20px;
+      }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background-color: var(--hairline-strong);
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 640px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .xp-toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      z-index: 80;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0F233C 0%, #1E3A22 100%);
+      border: 1px solid #38BDF8;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    @media (min-width: 768px) {
+      .xp-toast {
+        bottom: 22px;
+      }
+    }
+
+    .xp-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       11. IN-APP ICON CUSTOMIZER STYLES
+       ========================================================================== */
+    .icon-customizer-box {
+      padding: 12px;
+      border-radius: 14px;
+      background-color: var(--surface-tonal);
+      border: 1px solid var(--hairline);
+      margin-bottom: 12px;
+    }
+
+    .icon-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .squircle-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      border: 1px solid var(--hairline-strong);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .icon-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .icon-preset-btn {
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-card);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-preset-btn.active {
+      border-color: var(--forest-deep);
+      background-color: var(--forest-tint);
+      color: var(--forest-ink);
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1.5px solid var(--hairline-strong);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-picker-native {
+      width: 28px;
+      height: 24px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+  <!-- ========================================================================
+       TOP BAR WITH GLOWING STATS HUD BUTTON & LIVE REWARD COUNTER
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hud-launch-btn" onclick="openStatsHud()" aria-label="Open Futuristic Stats HUD">
+        <span class="hud-pulse-dot"></span>
+        <span>STATS HUD · <span id="topbar-pct">0.0%</span></span>
+      </button>
+
+      <button class="reward-pill-btn" onclick="switchTab('rewards')" aria-label="Open Reward Vault">
+        <span>REWARDS</span>
+        <span id="topbar-rewards-badge">0</span>
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="openBackupSheet()" title="Customize App Icon, Backup & Reset" aria-label="App Icon and Settings">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openBackupSheet(true)" title="Reset Everything to 0%" aria-label="Reset Progress">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      </button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Paper / Charcoal Mode" aria-label="Toggle Theme">
+        <svg id="theme-icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MATERIAL 3 NAVIGATION BAR (5 TABS)
+       ======================================================================== -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button class="nav-item active" data-tab="today" onclick="switchTab('today')">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      <span>Today</span>
+    </button>
+    <button class="nav-item" data-tab="plan" onclick="switchTab('plan')">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </span>
+      <span>12-Wk Plan</span>
+    </button>
+    <button class="nav-item" data-tab="timer" onclick="switchTab('timer')">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><line x1="10" y1="2" x2="14" y2="2"/></svg>
+      </span>
+      <span>Timer</span>
+    </button>
+    <button class="nav-item" data-tab="errors" onclick="switchTab('errors')">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </span>
+      <span>Error Log</span>
+    </button>
+    <button class="nav-item" data-tab="rewards" onclick="switchTab('rewards')">
+      <span class="nav-pill">
+        <span id="nav-reward-dot" class="nav-badge-dot hidden"></span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+      </span>
+      <span>Rewards</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         TAB 1: TODAY (TELEMETRY CARD + COUNTDOWNS + XP DAILY PROTOCOL)
+         ====================================================================== -->
+    <section id="view-today" class="view-section">
+
+      <!-- Interactive Overall Percentage & XP Telemetry Card (Opens Stats HUD) -->
+      <div class="telemetry-hero" onclick="openStatsHud()">
+        <div class="telemetry-hero-grid">
+          <div>
+            <div class="telemetry-kicker">OVERALL READINESS · TAP FOR SCI-FI HUD ↗</div>
+            <div class="telemetry-big-pct" id="hero-big-pct">0.0%</div>
+            <div class="telemetry-xp-sub" id="hero-xp-readout">0 / 12,000 XP · 0 SPENDABLE XP</div>
+            <div class="telemetry-rank-badge" id="hero-rank-badge">RANK: INITIATE</div>
+          </div>
+
+          <!-- Mini Live Orbital Ring -->
+          <svg width="86" height="86" viewBox="0 0 90 90" style="flex-shrink: 0;">
+            <circle cx="45" cy="45" r="36" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" />
+            <circle id="hero-mini-arc" cx="45" cy="45" r="36" fill="none" stroke="#38BDF8"
+                    stroke-width="7" stroke-linecap="round"
+                    stroke-dasharray="226.19" stroke-dashoffset="226.19"
+                    transform="rotate(-90 45 45)" />
+            <text x="45" y="49" text-anchor="middle" class="mono" style="font-size: 12px; font-weight: 800; fill: #FFFFFF;" id="hero-ring-txt">0%</text>
+          </svg>
+        </div>
+
+        <!-- Countdown Milestones Strip -->
+        <div class="countdown-strip">
+          <div class="cd-pill">
+            <div class="cd-label">Coverage Cutoff</div>
+            <div class="cd-val" id="cd-jan10">Jan 10</div>
+          </div>
+          <div class="cd-pill">
+            <div class="cd-label">Prac + JEE Run</div>
+            <div class="cd-val" id="cd-jan20">Jan 20–30</div>
+          </div>
+          <div class="cd-pill">
+            <div class="cd-label">HSC Boards</div>
+            <div class="cd-val" id="cd-feb8">Feb 08–20</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guardrail Attention Panels -->
+      <div class="guardrail-grid" style="margin-top: 12px;">
+        <div class="alert-panel alert-terra">
+          <div class="alert-kicker">JEE HARD CAP: 30 MIN/DAY MAX</div>
+          <div class="alert-copy">Treat Jan 22–30 JEE Session 1 as a dry run (~10 net correct). Never let JEE steal board prep.</div>
+        </div>
+        <div class="alert-panel alert-ochre">
+          <div class="alert-kicker">90%+ TARGET &amp; PORTAL CHECK</div>
+          <div class="alert-copy">Aim 62/70 Phy &amp; Chem, 72/80 Maths + English 80+20. Verify nta.ac.in &amp; mahacet.org.</div>
+        </div>
+      </div>
+
+      <!-- Daily Execution Protocol (+40 XP per block) -->
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-header">
+          <div>
+            <div class="kicker">DAILY TIMETABLE · +40 XP PER BLOCK</div>
+            <div class="card-title">Today's Execution Protocol</div>
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button class="chip active" id="btn-mode-weekday" onclick="setDayMode('weekday')">Weekday</button>
+            <button class="chip" id="btn-mode-sunday" onclick="setDayMode('sunday')">Sunday</button>
+          </div>
+        </div>
+
+        <div id="protocol-weekday-list"></div>
+
+        <div id="protocol-sunday-box" class="hidden">
+          <div class="check-row ${state.sundayDone?.sunA ? 'done' : ''}" id="sunday-row-a">
+            <input type="checkbox" class="tactile-box" id="chk-sun-a" onchange="toggleSundayBlock('sunA')" />
+            <div class="row-body" onclick="toggleSundayBlock('sunA')">
+              <div class="row-title">Alternate Sunday A: Sit one strict 3-hr timed Board Paper (+40 XP)</div>
+              <div class="row-meta"><span class="stamp stamp-xp">+40 XP</span><span class="stamp stamp-neutral">Rest of day off</span></div>
+            </div>
+          </div>
+          <div class="check-row" id="sunday-row-b" style="margin-top: 8px;">
+            <input type="checkbox" class="tactile-box" id="chk-sun-b" onchange="toggleSundayBlock('sunB')" />
+            <div class="row-body" onclick="toggleSundayBlock('sunB')">
+              <div class="row-title">Alternate Sunday B: Coaching Test + Log 3 Mistakes (+40 XP)</div>
+              <div class="row-meta"><span class="stamp stamp-xp">+40 XP</span><span class="stamp stamp-neutral">Wk 9: 2 JEE Mocks</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hairline);">
+          <span class="mono" style="font-size: 11px; font-weight: 700; color: var(--ink-secondary);" id="daily-count-label">0/9 blocks checked</span>
+          <button class="row-action-btn" onclick="resetDailyBlocks()">Reset Day</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: 12-WK PLAN (48 CHAPTERS + 5-STEP PROTOCOL = +200 XP / CHAPTER)
+         ====================================================================== -->
+    <section id="view-plan" class="view-section hidden">
+      <div class="segmented-bar">
+        <button class="seg-btn active" data-subview="weeks" onclick="setSyllabusSub('weeks')">Weeks 1–12 Roadmap</button>
+        <button class="seg-btn" data-subview="triage" onclick="setSyllabusSub('triage')">All 48 Chapters Triage</button>
+      </div>
+
+      <div id="sub-weeks" style="margin-top: 12px;">
+        <div class="chip-rail" id="week-pills-rail"></div>
+        <div class="card" style="margin-top: 8px;" id="week-detail-card"></div>
+
+        <div class="alert-panel alert-terra" style="margin-top: 12px;">
+          <div class="alert-kicker">FEB 8 – FEB 20 HSC THEORY EXAM WINDOW</div>
+          <div class="alert-copy">
+            Feb 08 English · Feb 12 Physics (Feb 9–11 Phy-only) · Feb 16 Chemistry (Feb 13–15 Chem-only) · Feb 20 Maths (Feb 17–19 Math-only).
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-triage" class="hidden" style="margin-top: 12px;">
+        <div class="chip-rail" id="triage-filter-rail"></div>
+        <div class="card" style="margin-top: 8px;" id="triage-list-card"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: POMODORO SPRINT TIMER (+50 XP PER COMPLETED SPRINT)
+         ====================================================================== -->
+    <section id="view-timer" class="view-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="kicker" id="timer-kicker">ROTE / DRILL SPRINT</div>
+            <div class="card-title" id="timer-label">Cover-Write-Check Block</div>
+          </div>
+          <span class="stamp stamp-xp" id="timer-preset-tag">25 MIN · +50 XP</span>
+        </div>
+
+        <div class="timer-wrap">
+          <svg class="gauge-svg" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="102" fill="none" stroke="var(--hairline)" stroke-width="1" />
+            <g id="dial-ticks"></g>
+            <circle cx="110" cy="110" r="84" fill="none" stroke="var(--surface-tonal)" stroke-width="9" />
+            <circle id="timer-arc" cx="110" cy="110" r="84" fill="none" stroke="var(--terra-main)"
+                    stroke-width="9" stroke-linecap="round"
+                    stroke-dasharray="527.79" stroke-dashoffset="0"
+                    transform="rotate(-90 110 110)" />
+            <text x="110" y="108" text-anchor="middle" class="mono"
+                  style="font-size: 36px; font-weight: 800; fill: var(--ink-primary);" id="timer-readout">25:00</text>
+            <text x="110" y="130" text-anchor="middle" class="mono"
+                  style="font-size: 10px; font-weight: 700; fill: var(--ink-secondary);" id="timer-sub-readout">READY · 0 SPRINTS</text>
+          </svg>
+
+          <div class="timer-controls">
+            <button class="btn-primary" id="btn-timer-toggle" onclick="toggleTimer()">▶ Start Sprint</button>
+            <button class="btn-tonal" onclick="resetTimer()">Reset</button>
+          </div>
+
+          <button class="btn-tonal" style="width: 100%; margin-top: 10px;" onclick="logCompletedSprintManual()">
+            ✓ Log Completed Offline Sprint (+50 XP)
+          </button>
+
+          <div class="preset-grid">
+            <button class="preset-btn" onclick="selectPreset(25, 'ROTE / DRILL SPRINT', 'Cover-Write-Check Block')">
+              <strong>25m Rote / Drill</strong>
+              <span>3×25m morning or afternoon block</span>
+            </button>
+            <button class="preset-btn" onclick="selectPreset(10, 'REVIEW LADDER', 'Blank Paper Recall (1d / 3d / 7d)')">
+              <strong>10m Review Ladder</strong>
+              <span>10m per past chapter from blank</span>
+            </button>
+            <button class="preset-btn" onclick="selectPreset(20, 'ENGLISH / POWER NAP', 'Formats + Q&As or Max 20m Nap')">
+              <strong>20m English / Nap</strong>
+              <span>Daily formats or strict 20m cap</span>
+            </button>
+            <button class="preset-btn" onclick="selectPreset(30, 'JEE HARD CAP', '10 Triple-Overlap PYQs Max')">
+              <strong>30m JEE Hard Cap</strong>
+              <span>Max daily JEE dry-run allowance</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: RULED 3-LINE ERROR LOG (+35 XP PER MISTAKE LOGGED)
+         ====================================================================== -->
+    <section id="view-errors" class="view-section hidden">
+      <div class="alert-panel alert-terra" style="margin-bottom: 12px;">
+        <div class="alert-kicker">NIGHTLY 21:15 RITUAL · +35 XP PER ENTRY</div>
+        <div class="alert-copy">Log Today's 3 Mistakes — Capture the trap, exact Balbharati rule/formula, and next-time check for Week 11 redo.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="kicker">NEW MISTAKE CARD</div>
+            <div class="card-title">3-Line Error Entry</div>
+          </div>
+          <span class="stamp stamp-xp" id="error-count-stamp">0 LOGGED</span>
+        </div>
+
+        <form onsubmit="addErrorEntry(event)">
+          <div class="sub-pill-row" id="err-sub-pills">
+            <button type="button" class="sub-pill active" data-sub="Physics" onclick="selectErrSub('Physics')">Physics</button>
+            <button type="button" class="sub-pill" data-sub="Chemistry" onclick="selectErrSub('Chemistry')">Chemistry</button>
+            <button type="button" class="sub-pill" data-sub="Maths" onclick="selectErrSub('Maths')">Maths</button>
+            <button type="button" class="sub-pill" data-sub="English" onclick="selectErrSub('English')">English</button>
+          </div>
+          <input id="err-chap" type="text" class="input-field" placeholder="Chapter name (e.g. Wave Optics)" required />
+          <textarea id="err-text" rows="3" class="ruled-textarea" required
+                    placeholder="Line 1: Mistake / trap made&#10;Line 2: Exact formula / Balbharati rule&#10;Line 3: Check to do next time"></textarea>
+          <button type="submit" class="btn-primary" style="width: 100%;">+ Pin to Error Log (+35 XP)</button>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-header">
+          <div class="card-title">Saved Error Cards</div>
+          <span class="kicker" id="redo-counter-label">0 TO REDO</span>
+        </div>
+        <div id="error-list-container"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 5: REWARD COUNTER & VAULT (PIZZA, MOVIES, FAST FOOD & CHIPS)
+         ====================================================================== -->
+    <section id="view-rewards" class="view-section hidden">
+
+      <!-- Reward Counter Summary Banner -->
+      <div class="reward-summary-banner">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="kicker" style="color: #A7F3D0;">TREAT VAULT &amp; REWARD COUNTER</span>
+          <span class="stamp" style="background: rgba(255,255,255,0.14); color: #FFF; border-color: rgba(255,255,255,0.25);">SPENDING NEVER LOWERS %</span>
+        </div>
+        <div style="font-size: 17px; font-weight: 800; margin-top: 4px;">Earn XP → Claim Pizza, Movies, Fast Food &amp; Chips</div>
+
+        <div class="reward-kpi-grid">
+          <div class="reward-kpi">
+            <div class="reward-kpi-num" id="rew-spendable-xp">0</div>
+            <div class="reward-kpi-lbl">Spendable XP</div>
+          </div>
+          <div class="reward-kpi">
+            <div class="reward-kpi-num" id="rew-unclaimed-tokens">0</div>
+            <div class="reward-kpi-lbl">Milestone Tokens</div>
+          </div>
+          <div class="reward-kpi">
+            <div class="reward-kpi-num" id="rew-claimed-total">0</div>
+            <div class="reward-kpi-lbl">Treats Claimed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- XP Treat Redemption Counter -->
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-header">
+          <div>
+            <div class="kicker">INSTANT XP REDEMPTION SHOP</div>
+            <div class="card-title">Redeem Spendable XP for Treats</div>
+          </div>
+          <span class="stamp stamp-neutral" id="shop-xp-tag">0 XP AVAIL</span>
+        </div>
+        <div class="treat-grid" id="treat-shop-grid"></div>
+      </div>
+
+      <!-- Achievement Milestone Unlocks -->
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-header">
+          <div>
+            <div class="kicker">LIFETIME XP MILESTONE TOKENS</div>
+            <div class="card-title">Achievement Treat Unlocks</div>
+          </div>
+          <span class="stamp stamp-core" id="milestone-progress-tag">0 / 6</span>
+        </div>
+        <div id="milestone-list-container"></div>
+      </div>
+
+      <!-- Stamped Analog Treat Receipt Log -->
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-header">
+          <div>
+            <div class="kicker">STAMPED REWARD RECEIPT</div>
+            <div class="card-title">Claimed Treats History</div>
+          </div>
+          <span class="kicker" id="receipt-count-tag">0 RECEIPTS</span>
+        </div>
+        <div id="reward-receipt-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FUTURISTIC SCI-FI STATS & OVERALL PERCENTAGE HUD MODAL
+       ======================================================================== -->
+  <div id="stats-hud-modal" class="hud-overlay hidden" role="dialog" aria-modal="true" aria-label="Futuristic Stats Telemetry HUD">
+    <div class="hud-inner">
+      <div class="hud-header">
+        <div>
+          <div class="hud-title">ORBITAL TELEMETRY // READINESS HUD</div>
+          <div class="mono" style="font-size: 10px; color: var(--hud-muted);">TARGET POOL: 12,000 XP = 100.0% BOARD &amp; CET MASTERY</div>
+        </div>
+        <button class="hud-close-btn" onclick="closeStatsHud()">✕ CLOSE HUD</button>
+      </div>
+
+      <!-- Central Orbital Plasma Ring -->
+      <div class="hud-orbital-card">
+        <svg class="hud-orbital-svg" viewBox="0 0 230 230">
+          <defs>
+            <linearGradient id="hudPlasmaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="55%" stop-color="#10B981" />
+              <stop offset="100%" stop-color="#F59E0B" />
+            </linearGradient>
+          </defs>
+          <!-- Outer rotating dashed radar ring -->
+          <circle class="hud-spin-ring" cx="115" cy="115" r="106" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="1.2" stroke-dasharray="6 6" />
+          <circle cx="115" cy="115" r="95" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+          <!-- Base track -->
+          <circle cx="115" cy="115" r="82" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="12" />
+          <!-- Dynamic Plasma Progress Arc -->
+          <circle id="hud-main-arc" cx="115" cy="115" r="82" fill="none" stroke="url(#hudPlasmaGrad)"
+                  stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="515.22" stroke-dashoffset="515.22"
+                  transform="rotate(-90 115 115)" />
+          <!-- Center Readout -->
+          <text x="115" y="106" text-anchor="middle" class="mono" style="font-size: 32px; font-weight: 800; fill: #FFFFFF;" id="hud-pct-text">0.0%</text>
+          <text x="115" y="126" text-anchor="middle" class="mono" style="font-size: 10.5px; font-weight: 700; fill: #38BDF8;" id="hud-xp-text">0 / 12,000 XP</text>
+          <text x="115" y="143" text-anchor="middle" class="mono" style="font-size: 9px; font-weight: 700; fill: #7C92B0;">READINESS INDEX</text>
+        </svg>
+
+        <div class="hud-rank-pill" id="hud-rank-pill">RANK TIER 01 // INITIATE</div>
+      </div>
+
+      <!-- 4 Live Telemetry Counters -->
+      <div class="hud-stat-grid">
+        <div class="hud-stat-tile">
+          <div class="hud-stat-num" id="hud-stat-chapters">0 / 48</div>
+          <div class="hud-stat-lbl">Chapters Done</div>
+        </div>
+        <div class="hud-stat-tile">
+          <div class="hud-stat-num" id="hud-stat-sprints">0</div>
+          <div class="hud-stat-lbl">Sprints Logged</div>
+        </div>
+        <div class="hud-stat-tile">
+          <div class="hud-stat-num" id="hud-stat-errors">0</div>
+          <div class="hud-stat-lbl">Mistakes Logged</div>
+        </div>
+        <div class="hud-stat-tile">
+          <div class="hud-stat-num" id="hud-stat-rewards">0</div>
+          <div class="hud-stat-lbl">Treats Earned</div>
+        </div>
+      </div>
+
+      <!-- Subject Mastery Telemetry Bars -->
+      <div class="hud-panel-box">
+        <div class="mono" style="font-size: 11px; font-weight: 800; color: var(--hud-cyan); letter-spacing: 0.06em;">SUBJECT MASTERY TELEMETRY</div>
+        <div id="hud-subject-bars"></div>
+      </div>
+
+      <!-- XP Yield Breakdown by Chapter Tier -->
+      <div class="hud-panel-box">
+        <div class="mono" style="font-size: 11px; font-weight: 800; color: var(--hud-amber); letter-spacing: 0.06em;">XP YIELD BREAKDOWN BY CHAPTER TIER</div>
+        <div id="hud-tier-breakdown"></div>
+      </div>
+
+      <!-- XP Source Breakdown Bars -->
+      <div class="hud-panel-box">
+        <div class="mono" style="font-size: 11px; font-weight: 800; color: var(--hud-emerald); letter-spacing: 0.06em;">XP ENGINE CONTRIBUTION BREAKDOWN</div>
+        <div id="hud-xp-breakdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET: 5-STEP PER-CHAPTER PROTOCOL
+       ======================================================================== -->
+  <div id="chapter-sheet" class="scrim hidden" onclick="if(event.target===this) closeChapterSheet()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="card-header">
+        <div>
+          <div class="kicker" id="sheet-ch-meta">WEEK 1 · PHYSICS</div>
+          <div class="card-title" style="font-size: 16px;" id="sheet-ch-title">Chapter Name</div>
+        </div>
+        <button class="icon-btn" onclick="closeChapterSheet()" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="sheet-steps-list"></div>
+
+      <div class="alert-panel alert-slate" style="margin-top: 12px;" id="sheet-ch-rule"></div>
+
+      <div style="display: flex; gap: 8px; margin-top: 14px;">
+        <button class="btn-tonal" style="flex: 1;" onclick="logErrorFromSheet()">Log 3-Line Error (+35 XP)</button>
+        <button class="btn-primary" style="flex: 1;" onclick="closeChapterSheet()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM SHEET: APP ICON CUSTOMIZER, STORAGE & RESET
+       ======================================================================== -->
+  <div id="backup-sheet" class="scrim hidden" onclick="if(event.target===this) closeBackupSheet()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="card-header">
+        <div>
+          <div class="kicker">ANDROID HOME SCREEN · PWA &amp; BACKUP</div>
+          <div class="card-title" style="font-size: 16px;">App Icon Customizer &amp; Storage</div>
+        </div>
+        <button class="icon-btn" onclick="closeBackupSheet()" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Built-In App Icon Customizer -->
+      <div class="icon-customizer-box">
+        <div class="kicker" style="margin-bottom: 8px;">1. ANDROID HOME SCREEN ICON STUDIO</div>
+
+        <div class="icon-preview-row">
+          <canvas id="icon-preview-canvas" width="192" height="192" class="squircle-preview"></canvas>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-size: 13px; font-weight: 800;">Live 96×96 Squircle Preview</div>
+            <div style="font-size: 11px; color: var(--ink-secondary); margin-top: 2px; line-height: 1.35;">
+              Generates 192×192 &amp; 512×512 PNG icons in your PWA manifest.
+            </div>
+            <div class="segmented-bar" style="margin-top: 8px;">
+              <button type="button" class="seg-btn active" id="btn-icon-style-hud" onclick="setIconStyle('hud')">HUD Ring</button>
+              <button type="button" class="seg-btn" id="btn-icon-style-stamp" onclick="setIconStyle('stamp')">Stamp</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 One-Tap Presets -->
+        <div class="icon-preset-grid">
+          <button type="button" class="icon-preset-btn active" data-preset="hud" onclick="applyIconPreset('hud')">
+            <span class="swatch-dot" style="background: #0B101B; border-color: #38BDF8;"></span>
+            <span>Futuristic HUD</span>
+          </button>
+          <button type="button" class="icon-preset-btn" data-preset="forest" onclick="applyIconPreset('forest')">
+            <span class="swatch-dot" style="background: #2F5233;"></span>
+            <span>Field Desk Ink</span>
+          </button>
+          <button type="button" class="icon-preset-btn" data-preset="terra" onclick="applyIconPreset('terra')">
+            <span class="swatch-dot" style="background: #B84A27;"></span>
+            <span>Terracotta Stamp</span>
+          </button>
+          <button type="button" class="icon-preset-btn" data-preset="gold" onclick="applyIconPreset('gold')">
+            <span class="swatch-dot" style="background: #1C1B1F; border-color: #EAB308;"></span>
+            <span>Midnight Gold</span>
+          </button>
+        </div>
+
+        <!-- Badge Text / Emoji Input -->
+        <div class="color-row">
+          <span class="mono" style="font-size: 11px; font-weight: 800;">BADGE TEXT / EMOJI</span>
+          <input type="text" id="icon-text-input" maxlength="4" value="HUD"
+                 class="input-field mono" style="width: 110px; margin-bottom: 0; padding: 6px 9px; text-align: center; font-weight: 800;"
+                 oninput="updateCustomIconFromInputs()" placeholder="12W / ⚡" />
+        </div>
+
+        <!-- Background Color Swatches + Native Picker -->
+        <div class="color-row">
+          <span class="mono" style="font-size: 11px; font-weight: 800;">BACKGROUND</span>
+          <div class="swatch-group">
+            <button type="button" class="swatch-btn" style="background: #0B101B;" onclick="setIconColors('#0B101B', null)" title="Orbital Slate"></button>
+            <button type="button" class="swatch-btn" style="background: #2F5233;" onclick="setIconColors('#2F5233', null)" title="Forest Ink"></button>
+            <button type="button" class="swatch-btn" style="background: #B84A27;" onclick="setIconColors('#B84A27', null)" title="Terracotta"></button>
+            <button type="button" class="swatch-btn" style="background: #1C1B1F;" onclick="setIconColors('#1C1B1F', null)" title="Charcoal"></button>
+            <input type="color" id="icon-bg-picker" value="#0B101B" class="color-picker-native" oninput="setIconColors(this.value, null)" />
+          </div>
+        </div>
+
+        <!-- Accent / Text Color Swatches + Native Picker -->
+        <div class="color-row" style="margin-bottom: 10px;">
+          <span class="mono" style="font-size: 11px; font-weight: 800;">ACCENT / INK</span>
+          <div class="swatch-group">
+            <button type="button" class="swatch-btn" style="background: #38BDF8;" onclick="setIconColors(null, '#38BDF8')" title="HUD Cyan"></button>
+            <button type="button" class="swatch-btn" style="background: #F5F2EB;" onclick="setIconColors(null, '#F5F2EB')" title="Paper Cream"></button>
+            <button type="button" class="swatch-btn" style="background: #EAB308;" onclick="setIconColors(null, '#EAB308')" title="Ochre Gold"></button>
+            <button type="button" class="swatch-btn" style="background: #10B981;" onclick="setIconColors(null, '#10B981')" title="Emerald"></button>
+            <input type="color" id="icon-fg-picker" value="#38BDF8" class="color-picker-native" oninput="setIconColors(null, this.value)" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" style="width: 100%; height: 40px; font-size: 12.5px;" onclick="saveAndApplyManifestIcon()">
+          Apply &amp; Update App Manifest
+        </button>
+        <div style="font-size: 10.5px; color: var(--ink-secondary); margin-top: 6px; line-height: 1.35;">
+          Already installed on Android? Remove old shortcut, reload in Chrome, and tap <strong>Install app</strong> to refresh the launcher icon.
+        </div>
+      </div>
+
+      <!-- Storage Protection & JSON Backup -->
+      <div style="padding: 10px 12px; border-radius: 12px; background-color: var(--surface-tonal); border: 1px solid var(--hairline); margin-bottom: 12px;">
+        <div class="mono" style="font-size: 11px; font-weight: 800;" id="storage-persist-status">Checking Storage Protection...</div>
+        <div style="font-size: 11.5px; color: var(--ink-secondary); margin-top: 2px;">Install via Chrome ⋮ → Add to Home screen to lock data permanently on Android.</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+        <button class="btn-tonal" onclick="exportBackupJson()">Export JSON</button>
+        <label class="btn-tonal" style="cursor: pointer;">
+          Import JSON
+          <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div style="padding-top: 12px; border-top: 1px dashed var(--hairline);">
+        <button id="btn-reset-arm" class="btn-danger" onclick="armResetConfirm()">Reset Everything to 0%</button>
+        <div id="reset-confirm-row" class="hidden" style="margin-top: 8px;">
+          <div style="font-size: 12px; font-weight: 700; color: var(--terra-ink); margin-bottom: 8px;">
+            Wipe all XP, percentage progress, chapters, sprints, error logs, and reward receipts back to 0?
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn-tonal" onclick="cancelResetConfirm()">Cancel</button>
+            <button class="btn-primary" onclick="executeFullReset()">Yes, Reset to 0%</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating +XP Toast -->
+  <div id="xp-toast" class="xp-toast">+20 XP</div>
+
+  <script>
+    const STORAGE_KEY = 'hsc_m3_gamified_hud_v2';
+
+    // ========================================================================
+    // 1. ZERO-STATE SYLLABUS, TIER-WEIGHTED XP ENGINE & BLUEPRINT DATA
+    // ========================================================================
+    const CHAPTERS_TEMPLATE = [
+      // Week 1
+      { id: 'p1', wk: 1, sub: 'Physics', name: 'Wave Optics', priority: 'DO FIRST', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'p2', wk: 1, sub: 'Physics', name: 'Electrostatics', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c1', wk: 1, sub: 'Chemistry', name: 'Chemical Thermodynamics', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c2', wk: 1, sub: 'Chemistry', name: 'Groups 16, 17 & 18 (p-block)', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm1', wk: 1, sub: 'Maths', name: 'Differentiation', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm2', wk: 1, sub: 'Maths', name: 'Mathematical Logic', priority: 'DO FIRST', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+
+      // Week 2
+      { id: 'p3', wk: 2, sub: 'Physics', name: 'Current Electricity', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'p4', wk: 2, sub: 'Physics', name: 'Electromagnetic Induction (EMI)', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c3', wk: 2, sub: 'Chemistry', name: 'Aldehydes, Ketones & Carboxylic Acids', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c4', wk: 2, sub: 'Chemistry', name: 'Electrochemistry', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm3', wk: 2, sub: 'Maths', name: 'Applications of Derivatives', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm4', wk: 2, sub: 'Maths', name: 'Matrices', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+
+      // Week 3
+      { id: 'p5', wk: 3, sub: 'Physics', name: 'Magnetic Fields due to Electric Current', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'p6', wk: 3, sub: 'Physics', name: 'AC Circuits', priority: 'CORE', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c5', wk: 3, sub: 'Chemistry', name: 'd & f Block Elements', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c6', wk: 3, sub: 'Chemistry', name: 'Halogen Derivatives', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm5', wk: 3, sub: 'Maths', name: 'Indefinite Integration', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm6', wk: 3, sub: 'Maths', name: 'Trigonometric Functions', priority: 'DO FIRST', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+
+      // Week 4
+      { id: 'p7', wk: 4, sub: 'Physics', name: 'Thermodynamics', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'p8', wk: 4, sub: 'Physics', name: 'Rotational Dynamics', priority: 'DO FIRST', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c7', wk: 4, sub: 'Chemistry', name: 'Coordination Compounds', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c8', wk: 4, sub: 'Chemistry', name: 'Alcohols, Phenols & Ethers', priority: 'CORE', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'm7', wk: 4, sub: 'Maths', name: 'Definite Integration', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm8', wk: 4, sub: 'Maths', name: 'Vectors', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+
+      // Week 5
+      { id: 'p9', wk: 5, sub: 'Physics', name: 'KTG & Radiation (Radiation summary)', priority: 'DO FIRST', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'p10', wk: 5, sub: 'Physics', name: 'Mechanical Properties of Fluids', priority: 'DO FIRST', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c9', wk: 5, sub: 'Chemistry', name: 'Solutions', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c10', wk: 5, sub: 'Chemistry', name: 'Chemical Kinetics', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm9', wk: 5, sub: 'Maths', name: 'Line & Plane', priority: 'DO FIRST', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm10', wk: 5, sub: 'Maths', name: 'Pair of Straight Lines', priority: 'CORE', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+
+      // Week 6
+      { id: 'p11', wk: 6, sub: 'Physics', name: 'Oscillations', priority: 'CORE', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'p12', wk: 6, sub: 'Physics', name: 'Superposition of Waves', priority: 'CORE', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c11', wk: 6, sub: 'Chemistry', name: 'Ionic Equilibria', priority: 'CORE', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c12', wk: 6, sub: 'Chemistry', name: 'Solid State', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'm11', wk: 6, sub: 'Maths', name: 'Differential Equations', priority: 'DO FIRST', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'm12', wk: 6, sub: 'Maths', name: 'Application of Definite Integration', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+
+      // Week 7
+      { id: 'p13', wk: 7, sub: 'Physics', name: 'Dual Nature of Radiation & Matter', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'p14', wk: 7, sub: 'Physics', name: 'Structure of Atoms & Nuclei', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'c13', wk: 7, sub: 'Chemistry', name: 'Amines', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c14', wk: 7, sub: 'Chemistry', name: 'Biomolecules', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'm13', wk: 7, sub: 'Maths', name: 'Probability & Binomial Distribution', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'm14', wk: 7, sub: 'Maths', name: 'Linear Programming (LPP)', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+
+      // Week 8
+      { id: 'p15', wk: 8, sub: 'Physics', name: 'Semiconductor Devices', priority: 'CORE', overlap: 'TRIPLE OVERLAP', done: false, steps: [false, false, false, false, false] },
+      { id: 'p16', wk: 8, sub: 'Physics', name: 'Magnetic Materials', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c15', wk: 8, sub: 'Chemistry', name: 'Polymer Chemistry', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'c16', wk: 8, sub: 'Chemistry', name: 'Green Chemistry & Nanochemistry', priority: 'SUMMARY', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] },
+      { id: 'm15', wk: 8, sub: 'Maths', name: 'Class 11 CET Patch (Sets, Straight Line, Circle)', priority: 'CORE', overlap: 'CLASS 11 PATCH', done: false, steps: [false, false, false, false, false] },
+      { id: 'm16', wk: 8, sub: 'Maths', name: 'Jan 10 Cutoff Catch-up & Formula Audit', priority: 'CORE', overlap: 'BOARD + CET', done: false, steps: [false, false, false, false, false] }
+    ];
+
+    // Boss chapters that carry heavy Board + CET + JEE weightage
+    const BOSS_IDS = new Set([
+      'p1', 'p2', 'p3', 'p4', 'p5', 'p7', 'p8',
+      'c1', 'c3', 'c4', 'c6', 'c7',
+      'm1', 'm3', 'm5', 'm8', 'm9', 'm11'
+    ]);
+
+    function getChapterTier(ch) {
+      if (ch.priority === 'SUMMARY') {
+        return { tier: 1, tag: 'LITE', stepXp: 12, bonusXp: 40, totalXp: 100, stampClass: 'stamp-tier-1', color: '#94A3B8' };
+      }
+      if (BOSS_IDS.has(ch.id) || (ch.priority === 'DO FIRST' && ch.overlap === 'TRIPLE OVERLAP')) {
+        return { tier: 4, tag: 'BOSS', stepXp: 40, bonusXp: 120, totalXp: 320, stampClass: 'stamp-tier-4', color: '#F97316' };
+      }
+      if (ch.priority === 'DO FIRST' || ch.overlap === 'TRIPLE OVERLAP') {
+        return { tier: 3, tag: 'HIGH', stepXp: 30, bonusXp: 90, totalXp: 240, stampClass: 'stamp-tier-3', color: '#F59E0B' };
+      }
+      return { tier: 2, tag: 'CORE', stepXp: 20, bonusXp: 60, totalXp: 160, stampClass: 'stamp-tier-2', color: '#10B981' };
+    }
+
+    // Dynamically calculate total 12-week target XP so 100.0% = full 12-week plan mastery
+    const MAX_CHAPTERS_XP = CHAPTERS_TEMPLATE.reduce((acc, ch) => acc + getChapterTier(ch).totalXp, 0);
+    const MAX_PHASE2_XP = 15 * 50; // 15 Phase 2 board paper & mock tasks
+    const TARGET_TOTAL_XP = MAX_CHAPTERS_XP + MAX_PHASE2_XP + 1750; // Scaled cleanly to 13,500 XP
+
+    const PHASE2_TEMPLATE = {
+      9: {
+        dates: 'Jan 11 – Jan 17',
+        title: 'Timed Board Papers & Practical Journals',
+        tasks: [
+          { label: 'Physics: 3 Timed Board Papers (3 hrs each)', done: false },
+          { label: 'Chemistry: 3 Timed Board Papers (3 hrs each)', done: false },
+          { label: 'Maths: 3 Timed Board Papers (3 hrs each)', done: false },
+          { label: 'Sundays Only: 2 JEE Main Mocks', done: false },
+          { label: 'Finish & certify all Practical Journals before Jan 20', done: false }
+        ]
+      },
+      10: {
+        dates: 'Jan 18 – Jan 24',
+        title: 'Practicals Start (Jan 20) & JEE Window 1',
+        tasks: [
+          { label: 'HSC Practicals / Orals (Target 28/30)', done: false },
+          { label: 'Day before JEE: Recall only (no heavy study)', done: false },
+          { label: 'JEE Main Session 1 Dry Run (target ~10+ net correct)', done: false },
+          { label: 'Maintain 3-hour daily study floor', done: false }
+        ]
+      },
+      11: {
+        dates: 'Jan 25 – Jan 31',
+        title: 'JEE Window Ends → Back to 5 Hrs + Error Redo',
+        tasks: [
+          { label: 'Restore 5-hour daily cadence after Jan 30', done: false },
+          { label: 'Maths & Chemistry full board paper sets', done: false },
+          { label: 'Redo every single trap in your 3-Line Error Log', done: false }
+        ]
+      },
+      12: {
+        dates: 'Feb 01 – Feb 07',
+        title: 'Final Paper Sets, Blank Recall & English Ramp',
+        tasks: [
+          { label: 'Last paper set per subject (Physics, Chemistry, Maths)', done: false },
+          { label: 'Written recall from blank: derivations, reactions, formulas', done: false },
+          { label: 'English: 45 min/day (formats + Q&As for Feb 8)', done: false }
+        ]
+      }
+    };
+
+    const WEEK_RANGES = {
+      1: 'Nov 16 – Nov 22', 2: 'Nov 23 – Nov 29', 3: 'Nov 30 – Dec 06', 4: 'Dec 07 – Dec 13',
+      5: 'Dec 14 – Dec 20', 6: 'Dec 21 – Dec 27', 7: 'Dec 28 – Jan 03', 8: 'Jan 04 – Jan 10',
+      9: 'Jan 11 – Jan 17', 10: 'Jan 18 – Jan 24', 11: 'Jan 25 – Jan 31', 12: 'Feb 01 – Feb 07'
+    };
+
+    const PROTOCOL_STEP_LABELS = [
+      '1. Mark ~12 board repeaters from last 5–8 yrs papers',
+      '2. Cover-write-check loops: Diagram + 5–7 steps',
+      '3. Make 1 index card per chapter',
+      '4. Drill PYQs: 10 Board + 10 CET/JEE',
+      '5. Write 3-line error log'
+    ];
+
+    const DAILY_SCHEDULE = [
+      { id: 'b1', time: '07:45', title: 'Wake, water, 10-min walk', preset: 10 },
+      { id: 'b2', time: '08:00–09:30', title: 'Rote block (3×25m): today\'s chapter Q&As, cover-write-check', preset: 25 },
+      { id: 'b3', time: '09:45–10:30', title: 'Review ladder: 10m each on 1d, 3d, 7d old chapters from blank', preset: 10 },
+      { id: 'b4', time: '10:30–13:00', title: 'Free: lunch, rest, English (20m/day from Wk 3), backlog', preset: 20 },
+      { id: 'b5', time: '13:00–14:30', title: 'Drill block (3×25m): 10 board PYQs + 10 CET/JEE PYQs', preset: 25 },
+      { id: 'b6', time: '14:30–17:00', title: 'Flex: nap (20m max), error log, JEE PYQs (30m hard cap)', preset: 30 },
+      { id: 'b7', time: '17:00–20:00', title: 'Coaching (note 5 key lines only)', preset: 25 },
+      { id: 'b8', time: '21:15–21:45', title: 'Light recall from blank paper + log 3 errors', preset: 30 },
+      { id: 'b9', time: '23:00', title: 'Sleep alarm (no all-nighters)', preset: 10 }
+    ];
+
+    // Custom Inline SVG Icons for Pizza, Movies, Fast Food & Chips
+    const TREAT_SVGS = {
+      chips: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l-1.5 16h-11L5 4z"/><path d="M5 8h14"/><circle cx="12" cy="14" r="3"/></svg>`,
+      fastfood: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a1 1 0 0 1 1 1v.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 12.5V12a1 1 0 0 1 1-1z"/><path d="M5 11c0-3.5 3.1-6 7-6s7 2.5 7 6"/><path d="M4 15h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2z"/></svg>`,
+      movie: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="7" y1="4" x2="9" y2="9"/><line x1="14" y1="4" x2="16" y2="9"/></svg>`,
+      pizza: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19a18 18 0 0 0 20 0L12 2z"/><path d="M4.2 15.2a14 14 0 0 0 15.6 0"/><circle cx="11" cy="10" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="9" cy="13.5" r="1"/></svg>`
+    };
+
+    const TREAT_SHOP = [
+      { id: 'shop_chips', key: 'chips', name: 'Crunchy Chips & Cola', cost: 150, desc: 'Guilt-free spicy chips & cold drink break', bg: 'var(--ochre-tint)', fg: 'var(--ochre-ink)' },
+      { id: 'shop_fastfood', key: 'fastfood', name: 'Fast Food Burger / Fries', cost: 350, desc: 'Crispy burger, fries, or street snack treat', bg: 'var(--terra-tint)', fg: 'var(--terra-ink)' },
+      { id: 'shop_movie', key: 'movie', name: 'Full Movie Night Pass', cost: 600, desc: 'Watch any full movie or 2 episodes guilt-free', bg: 'var(--slate-tint)', fg: 'var(--slate-ink)' },
+      { id: 'shop_pizza', key: 'pizza', name: 'Hot Loaded Pizza', cost: 1000, desc: 'Cheesy hot pizza feast for heavy study grind', bg: 'var(--forest-tint)', fg: 'var(--forest-ink)' }
+    ];
+
+    const MILESTONES = [
+      { id: 'ms_100', xp: 100, key: 'chips', title: 'Crunchy Chips & Cola', sub: 'First 100 XP Spark' },
+      { id: 'ms_500', xp: 500, key: 'fastfood', title: 'Fast Food Treat', sub: '500 XP Momentum' },
+      { id: 'ms_1500', xp: 1500, key: 'movie', title: 'Full Movie Night', sub: '1,500 XP Consistency' },
+      { id: 'ms_3500', xp: 3500, key: 'pizza', title: 'Loaded Pizza Feast', sub: '3,500 XP Foundation' },
+      { id: 'ms_7500', xp: 7500, key: 'movie', title: 'Pizza + Movie Marathon', sub: '7,500 XP Syllabus Surge' },
+      { id: 'ms_12000', xp: 12000, key: 'pizza', title: 'Ultimate 90%+ Victory Feast', sub: '12,000 XP 100% Readiness' }
+    ];
+
+    const ICON_PRESETS = {
+      hud: { preset: 'hud', style: 'hud', text: 'HUD', bg: '#0B101B', fg: '#38BDF8' },
+      forest: { preset: 'forest', style: 'stamp', text: '12W', bg: '#2F5233', fg: '#F5F2EB' },
+      terra: { preset: 'terra', style: 'stamp', text: '90%', bg: '#B84A27', fg: '#FAF8F3' },
+      gold: { preset: 'gold', style: 'hud', text: '⚡', bg: '#1C1B1F', fg: '#EAB308' }
+    };
+
+    function buildFreshZeroState() {
+      return {
+        theme: 'light',
+        tab: 'today',
+        syllabusSub: 'weeks',
+        selectedWeek: 1,
+        triageFilter: 'ALL',
+        dayMode: 'weekday',
+        selectedErrSub: 'Physics',
+        sprintsCompleted: 0,
+        spentXp: 0,
+        iconConfig: { ...ICON_PRESETS.hud },
+        chapters: JSON.parse(JSON.stringify(CHAPTERS_TEMPLATE)),
+        phase2: JSON.parse(JSON.stringify(PHASE2_TEMPLATE)),
+        dailyDone: {},
+        sundayDone: { sunA: false, sunB: false },
+        errors: [],
+        claimedMilestones: {},
+        receipts: []
+      };
+    }
+
+    let state = buildFreshZeroState();
+
+    // ========================================================================
+    // 12. APP ICON CUSTOMIZER, PWA MANIFEST, BACKUP & FULL 0% RESET
+    // ========================================================================
+    let manifestBlobUrl = null;
+
+    function renderIconToCanvas(canvas, cfg) {
+      const size = canvas.width;
+      const ctx = canvas.getContext('2d');
+      const s = size / 192;
+      ctx.clearRect(0, 0, size, size);
+
+      // Base background
+      ctx.fillStyle = cfg.bg || '#0B101B';
+      ctx.fillRect(0, 0, size, size);
+
+      const accent = cfg.fg || '#38BDF8';
+
+      if (cfg.style === 'hud') {
+        // Subtle radial glow
+        const grad = ctx.createRadialGradient(96 * s, 96 * s, 10 * s, 96 * s, 96 * s, 92 * s);
+        grad.addColorStop(0, accent + '33');
+        grad.addColorStop(1, 'transparent');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Outer dashed orbital ring
+        ctx.save();
+        ctx.strokeStyle = accent + '77';
+        ctx.lineWidth = 3 * s;
+        ctx.setLineDash([8 * s, 6 * s]);
+        ctx.beginPath();
+        ctx.arc(96 * s, 96 * s, 74 * s, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Inner precision reticle arc
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 6 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(96 * s, 96 * s, 60 * s, -Math.PI * 0.78, Math.PI * 0.62);
+        ctx.stroke();
+
+        // Cardinal HUD tick marks
+        ctx.fillStyle = accent;
+        ctx.fillRect(94 * s, 14 * s, 4 * s, 10 * s);
+        ctx.fillRect(94 * s, 168 * s, 4 * s, 10 * s);
+        ctx.fillRect(14 * s, 94 * s, 10 * s, 4 * s);
+        ctx.fillRect(168 * s, 94 * s, 10 * s, 4 * s);
+      } else {
+        // Analogue Material 3 Double Stamp Border
+        ctx.strokeStyle = accent + '55';
+        ctx.lineWidth = 2.5 * s;
+        ctx.strokeRect(16 * s, 16 * s, 160 * s, 160 * s);
+
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 5 * s;
+        ctx.strokeRect(24 * s, 24 * s, 144 * s, 144 * s);
+
+        // Top micro telemetry bar
+        ctx.fillStyle = accent + '33';
+        ctx.fillRect(36 * s, 36 * s, 120 * s, 12 * s);
+      }
+
+      // Badge Text / Emoji
+      const label = (cfg.text || 'HUD').trim().slice(0, 4);
+      const fontSize = label.length <= 2 ? 54 : (label.length === 3 ? 44 : 36);
+      ctx.fillStyle = cfg.style === 'hud' ? '#FFFFFF' : accent;
+      ctx.font = `800 ${Math.round(fontSize * s)}px monospace, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 96 * s, (cfg.style === 'hud' ? 98 : 103) * s);
+    }
+
+    function buildIconDataUrl(size, cfg) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      renderIconToCanvas(c, cfg);
+      return c.toDataURL('image/png');
+    }
+
+    function applyManifestIcons(cfg) {
+      try {
+        const icon192 = buildIconDataUrl(192, cfg);
+        const icon512 = buildIconDataUrl(512, cfg);
+
+        const fav = document.getElementById('favicon-link');
+        if (fav) fav.href = icon192;
+        const apple = document.getElementById('apple-touch-icon-link');
+        if (apple) apple.href = icon192;
+
+        const manifest = {
+          name: 'HSC · CET · JEE Gamified Desk',
+          short_name: (cfg.text || '12W') + ' Desk',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: cfg.bg || '#0B101B',
+          theme_color: cfg.bg || '#0B101B',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+        manifestBlobUrl = URL.createObjectURL(
+          new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })
+        );
+        document.getElementById('pwa-manifest-link').href = manifestBlobUrl;
+      } catch (e) {}
+    }
+
+    function syncIconCustomizerUI() {
+      const cfg = state.iconConfig || { ...ICON_PRESETS.hud };
+      document.getElementById('icon-text-input').value = cfg.text;
+      document.getElementById('icon-bg-picker').value = cfg.bg;
+      document.getElementById('icon-fg-picker').value = cfg.fg;
+
+      document.getElementById('btn-icon-style-hud').classList.toggle('active', cfg.style === 'hud');
+      document.getElementById('btn-icon-style-stamp').classList.toggle('active', cfg.style === 'stamp');
+
+      document.querySelectorAll('.icon-preset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-preset') === cfg.preset);
+      });
+
+      const previewCanvas = document.getElementById('icon-preview-canvas');
+      if (previewCanvas) renderIconToCanvas(previewCanvas, cfg);
+    }
+
+    function applyIconPreset(presetKey) {
+      if (!ICON_PRESETS[presetKey]) return;
+      state.iconConfig = { ...ICON_PRESETS[presetKey] };
+      syncIconCustomizerUI();
+    }
+
+    function setIconStyle(style) {
+      state.iconConfig.style = style;
+      state.iconConfig.preset = 'custom';
+      syncIconCustomizerUI();
+    }
+
+    function setIconColors(bg, fg) {
+      if (bg) state.iconConfig.bg = bg;
+      if (fg) state.iconConfig.fg = fg;
+      state.iconConfig.preset = 'custom';
+      syncIconCustomizerUI();
+    }
+
+    function updateCustomIconFromInputs() {
+      state.iconConfig.text = document.getElementById('icon-text-input').value.slice(0, 4);
+      state.iconConfig.preset = 'custom';
+      syncIconCustomizerUI();
+    }
+
+    function saveAndApplyManifestIcon() {
+      if (!state.iconConfig.text.trim()) state.iconConfig.text = 'HUD';
+      applyManifestIcons(state.iconConfig);
+      saveState();
+      syncIconCustomizerUI();
+      showXpToast('App Icon & Manifest Updated!');
+    }
+
+    function initPwa() {
+      try {
+        applyManifestIcons(state.iconConfig || ICON_PRESETS.hud);
+
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          const sw = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(caches.open('12w-gamified-v1').then(cache =>
+                cache.match(e.request).then(res => res || fetch(e.request).then(net => {
+                  if (net && net.status === 200) cache.put(e.request, net.clone());
+                  return net;
+                }).catch(() => res))
+              ));
+            });
+          `;
+          navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    async function openBackupSheet(focusReset = false) {
+      cancelResetConfirm();
+      syncIconCustomizerUI();
+      document.getElementById('backup-sheet').classList.remove('hidden');
+      const statusEl = document.getElementById('storage-persist-status');
+      if (navigator.storage && navigator.storage.persist) {
+        const persisted = await navigator.storage.persisted() || await navigator.storage.persist();
+        statusEl.textContent = persisted
+          ? 'Storage Protected (Persistent Mode Active)'
+          : 'Local Storage Active (Install PWA to Lock Data)';
+      } else {
+        statusEl.textContent = 'Browser LocalStorage Active';
+      }
+      if (focusReset) armResetConfirm();
+    }
+
+    function closeBackupSheet() {
+      document.getElementById('backup-sheet').classList.add('hidden');
+    }
+
+    function armResetConfirm() {
+      document.getElementById('btn-reset-arm').classList.add('hidden');
+      document.getElementById('reset-confirm-row').classList.remove('hidden');
+    }
+
+    function cancelResetConfirm() {
+      document.getElementById('btn-reset-arm').classList.remove('hidden');
+      document.getElementById('reset-confirm-row').classList.add('hidden');
+    }
+
+    function executeFullReset() {
+      const currentTheme = state.theme;
+      const currentIcon = state.iconConfig ? { ...state.iconConfig } : { ...ICON_PRESETS.hud };
+      localStorage.removeItem(STORAGE_KEY);
+      state = buildFreshZeroState();
+      state.theme = currentTheme;
+      state.iconConfig = currentIcon;
+      resetTimer();
+      saveState();
+      applyTheme();
+      renderDailyProtocol();
+      renderSyllabus();
+      renderErrorList();
+      renderRewardsView();
+      closeBackupSheet();
+      showXpToast('Reset Complete: 0.0% & 0 XP');
+    }
+
+    function exportBackupJson() {
+      const payload = { app: 'HSC_M3_GAMIFIED_HUD', exportedAt: new Date().toISOString(), state };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hsc-gamified-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showXpToast('Exported JSON backup');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const next = parsed.state && parsed.state.chapters ? parsed.state : parsed;
+          if (!Array.isArray(next.chapters)) {
+            showXpToast('Invalid backup file');
+            return;
+          }
+          state = { ...buildFreshZeroState(), ...next };
+          saveState();
+          applyTheme();
+          renderDailyProtocol();
+          renderSyllabus();
+          renderErrorList();
+          renderRewardsView();
+          closeBackupSheet();
+          showXpToast('Backup restored!');
+        } catch (err) {
+          showXpToast('Could not read JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ========================================================================
+    // 13. BOOTSTRAP
+    // ========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initPwa();
+      updateCountdowns();
+      applyTheme();
+      buildDialTicks();
+      renderTimer();
+      renderDailyProtocol();
+      renderSyllabus();
+      renderErrorList();
+      renderRewardsView();
+      syncAllTelemetry();
+      selectErrSub(state.selectedErrSub || 'Physics');
+      switchTab(state.tab || 'today');
+    });
+  </script>
+</body>
+</html>
